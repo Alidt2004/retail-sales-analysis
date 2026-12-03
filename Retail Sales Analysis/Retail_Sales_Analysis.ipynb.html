@@ -1,0 +1,356 @@
+<html>
+<head>
+<title>Retail_Sales_Analysis.ipynb</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #7a7e85;}
+.s1 { color: #cf8e6d;}
+.s2 { color: #bcbec4;}
+.s3 { color: #bcbec4;}
+.s4 { color: #6aab73;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+Retail_Sales_Analysis.ipynb</font>
+</center></td></tr></table>
+<pre><span class="s0">#%% 
+</span><span class="s1">import </span><span class="s2">pandas </span><span class="s1">as </span><span class="s2">pd</span>
+<span class="s1">import </span><span class="s2">numpy </span><span class="s1">as </span><span class="s2">np</span>
+<span class="s1">import </span><span class="s2">matplotlib</span><span class="s3">.</span><span class="s2">pyplot </span><span class="s1">as </span><span class="s2">plt</span>
+<span class="s0">#%% md 
+</span><span class="s2"># 1. Data Understanding 
+</span><span class="s0">#%% 
+</span><span class="s2">retail </span><span class="s3">= </span><span class="s2">pd</span><span class="s3">.</span><span class="s2">read_csv</span><span class="s3">(</span><span class="s4">r&quot;retail_sales_practice_dataset.csv&quot;</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">info</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">head</span><span class="s3">(</span><span class="s5">10</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">tail</span><span class="s3">(</span><span class="s5">10</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">shape</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">isnull</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">isnull</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">() / </span><span class="s2">len</span><span class="s3">(</span><span class="s2">retail</span><span class="s3">)*</span><span class="s5">100</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">describe</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">describe</span><span class="s3">(</span><span class="s2">include</span><span class="s3">=</span><span class="s4">'object'</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">nunique</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;product&quot;</span><span class="s3">].</span><span class="s2">value_counts</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;payment_method&quot;</span><span class="s3">].</span><span class="s2">value_counts</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;sales_channel&quot;</span><span class="s3">].</span><span class="s2">value_counts</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;category&quot;</span><span class="s3">].</span><span class="s2">value_counts</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;sales_channel&quot;</span><span class="s3">] = </span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;sales_channel&quot;</span><span class="s3">].</span><span class="s2">str</span><span class="s3">.</span><span class="s2">lower</span><span class="s3">()</span>
+<span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;sales_channel&quot;</span><span class="s3">].</span><span class="s2">value_counts</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;quantity&quot;</span><span class="s3">] &lt;= </span><span class="s5">0</span><span class="s3">]</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;unit_price&quot;</span><span class="s3">] &lt;= </span><span class="s5">0</span><span class="s3">]</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;discount&quot;</span><span class="s3">] &lt; </span><span class="s5">0</span><span class="s3">]</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">[</span><span class="s2">retail</span><span class="s3">[</span><span class="s4">&quot;discount&quot;</span><span class="s3">] &gt; </span><span class="s5">1</span><span class="s3">]</span>
+<span class="s0">#%% 
+</span><span class="s2">retail</span><span class="s3">.</span><span class="s2">duplicated</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% md 
+</span><span class="s2">## 2. Data Cleaning 
+</span><span class="s0">#%% 
+</span><span class="s2">retail_clean </span><span class="s3">= </span><span class="s2">retail</span><span class="s3">.</span><span class="s2">copy</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">isnull</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;region&quot;</span><span class="s3">].</span><span class="s2">value_counts</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">region_mode </span><span class="s3">= </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;region&quot;</span><span class="s3">].</span><span class="s2">mode</span><span class="s3">()[</span><span class="s5">0</span><span class="s3">]</span>
+
+<span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;region&quot;</span><span class="s3">] = </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;region&quot;</span><span class="s3">].</span><span class="s2">fillna</span><span class="s3">(</span><span class="s2">region_mode</span><span class="s3">)</span>
+<span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;region&quot;</span><span class="s3">].</span><span class="s2">isnull</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;discount&quot;</span><span class="s3">].</span><span class="s2">describe</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">discount_median </span><span class="s3">= </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;discount&quot;</span><span class="s3">].</span><span class="s2">median</span><span class="s3">()</span>
+
+<span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;discount&quot;</span><span class="s3">] = </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;discount&quot;</span><span class="s3">].</span><span class="s2">fillna</span><span class="s3">(</span><span class="s2">discount_median</span><span class="s3">)</span>
+<span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;discount&quot;</span><span class="s3">].</span><span class="s2">isnull</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;payment_method&quot;</span><span class="s3">].</span><span class="s2">value_counts</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">payment_mode </span><span class="s3">= </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;payment_method&quot;</span><span class="s3">].</span><span class="s2">mode</span><span class="s3">()[</span><span class="s5">0</span><span class="s3">]</span>
+
+<span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;payment_method&quot;</span><span class="s3">] = </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;payment_method&quot;</span><span class="s3">].</span><span class="s2">fillna</span><span class="s3">(</span><span class="s2">payment_mode</span><span class="s3">)</span>
+<span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;payment_method&quot;</span><span class="s3">].</span><span class="s2">isnull</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">duplicated</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean </span><span class="s3">= </span><span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">drop_duplicates</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">duplicated</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;sales_channel&quot;</span><span class="s3">] = </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;sales_channel&quot;</span><span class="s3">].</span><span class="s2">str</span><span class="s3">.</span><span class="s2">lower</span><span class="s3">()</span>
+<span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">'sales_channel'</span><span class="s3">].</span><span class="s2">value_counts</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">loc</span><span class="s3">[</span>
+    <span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;quantity&quot;</span><span class="s3">] &lt;= </span><span class="s5">0</span><span class="s3">,</span>
+    <span class="s3">[</span><span class="s4">&quot;order_id&quot;</span><span class="s3">, </span><span class="s4">&quot;quantity&quot;</span><span class="s3">, </span><span class="s4">&quot;unit_price&quot;</span><span class="s3">, </span><span class="s4">&quot;revenue&quot;</span><span class="s3">, </span><span class="s4">&quot;profit&quot;</span><span class="s3">]</span>
+<span class="s3">]</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean </span><span class="s3">= </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;quantity&quot;</span><span class="s3">] &gt; </span><span class="s5">0</span><span class="s3">]</span>
+<span class="s0">#%% 
+</span><span class="s3">(</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;quantity&quot;</span><span class="s3">] &lt;= </span><span class="s5">0</span><span class="s3">).</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;order_date&quot;</span><span class="s3">] = </span><span class="s2">pd</span><span class="s3">.</span><span class="s2">to_datetime</span><span class="s3">(</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;order_date&quot;</span><span class="s3">])</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">'order_date'</span><span class="s3">].</span><span class="s2">dtype</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">isnull</span><span class="s3">().</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean </span><span class="s3">= </span><span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">reset_index</span><span class="s3">(</span><span class="s2">drop</span><span class="s3">=</span><span class="s1">True</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">info</span><span class="s3">()</span>
+<span class="s0">#%% md 
+</span><span class="s2">## 3. Exploratory Data Analysis 
+</span><span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">[[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">, </span><span class="s4">&quot;profit&quot;</span><span class="s3">]].</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">profit_margin </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;profit&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">() / </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s3">) * </span><span class="s5">100</span>
+
+<span class="s2">profit_margin</span>
+<span class="s0">#%% 
+</span><span class="s2">average_order_value </span><span class="s3">= </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">].</span><span class="s2">mean</span><span class="s3">()</span>
+<span class="s2">average_order_value</span>
+<span class="s0">#%% 
+</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">'quantity'</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">monthly_revenue </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;order_date&quot;</span><span class="s3">].</span><span class="s2">dt</span><span class="s3">.</span><span class="s2">to_period</span><span class="s3">(</span><span class="s4">'M'</span><span class="s3">))[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s3">)</span>
+
+<span class="s2">monthly_revenue</span>
+<span class="s0">#%% 
+</span><span class="s2">monthly_revenue</span><span class="s3">.</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">True</span><span class="s3">).</span><span class="s2">head</span><span class="s3">(</span><span class="s5">3</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">monthly_profit </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;order_date&quot;</span><span class="s3">].</span><span class="s2">dt</span><span class="s3">.</span><span class="s2">to_period</span><span class="s3">(</span><span class="s4">'M'</span><span class="s3">))[</span><span class="s4">&quot;profit&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">()</span>
+<span class="s3">)</span>
+
+<span class="s2">monthly_profit</span>
+<span class="s0">#%% 
+</span><span class="s2">monthly_profit</span><span class="s3">.</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">).</span><span class="s2">head</span><span class="s3">(</span><span class="s5">3</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">monthly_profit</span><span class="s3">.</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">True</span><span class="s3">).</span><span class="s2">head</span><span class="s3">(</span><span class="s5">3</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">print</span><span class="s3">(</span><span class="s2">monthly_profit</span><span class="s3">.</span><span class="s2">index</span><span class="s3">.</span><span class="s2">min</span><span class="s3">())</span>
+<span class="s2">print</span><span class="s3">(</span><span class="s2">monthly_profit</span><span class="s3">.</span><span class="s2">index</span><span class="s3">.</span><span class="s2">max</span><span class="s3">())</span>
+<span class="s2">print</span><span class="s3">(</span><span class="s2">monthly_profit</span><span class="s3">.</span><span class="s2">shape</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">monthly_margin </span><span class="s3">= (</span><span class="s2">monthly_profit</span><span class="s3">/</span><span class="s2">monthly_revenue</span><span class="s3">)*</span><span class="s5">100</span>
+
+<span class="s2">monthly_margin</span>
+<span class="s0">#%% 
+</span><span class="s2">monthly_margin</span><span class="s3">.</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">).</span><span class="s2">head</span><span class="s3">(</span><span class="s5">3</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">monthly_margin</span><span class="s3">.</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">True</span><span class="s3">).</span><span class="s2">head</span><span class="s3">(</span><span class="s5">3</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">product_revenue </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s4">&quot;product&quot;</span><span class="s3">)[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">().</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">)</span>
+<span class="s3">)</span>
+
+<span class="s2">product_revenue</span>
+<span class="s0">#%% 
+</span><span class="s2">product_profit </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s4">&quot;product&quot;</span><span class="s3">)[</span><span class="s4">&quot;profit&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">().</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">)</span>
+<span class="s3">)</span>
+
+<span class="s2">product_profit</span>
+<span class="s0">#%% 
+</span><span class="s2">regional_revenue </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s4">&quot;region&quot;</span><span class="s3">)[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">().</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">)</span>
+<span class="s3">)</span>
+
+<span class="s2">regional_revenue</span>
+<span class="s0">#%% 
+</span><span class="s2">regional_profit </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s4">&quot;region&quot;</span><span class="s3">)[</span><span class="s4">&quot;profit&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">().</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">)</span>
+<span class="s3">)</span>
+
+<span class="s2">regional_profit</span>
+<span class="s0">#%% 
+</span><span class="s2">customer_revenue </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s4">&quot;customer_id&quot;</span><span class="s3">)[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">().</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">)</span>
+<span class="s3">)</span>
+
+<span class="s2">customer_revenue</span><span class="s3">.</span><span class="s2">head</span><span class="s3">(</span><span class="s5">5</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">customer_revenue</span><span class="s3">.</span><span class="s2">tail</span><span class="s3">(</span><span class="s5">5</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">customer_profit </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s4">&quot;customer_id&quot;</span><span class="s3">)[</span><span class="s4">&quot;profit&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">().</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">)</span>
+<span class="s3">)</span>
+
+<span class="s2">customer_profit</span><span class="s3">.</span><span class="s2">head</span><span class="s3">(</span><span class="s5">5</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">customer_profit</span><span class="s3">.</span><span class="s2">tail</span><span class="s3">(</span><span class="s5">5</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">channel_revenue </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s4">&quot;sales_channel&quot;</span><span class="s3">)[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">().</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">)</span>
+<span class="s3">)</span>
+
+<span class="s2">channel_profit </span><span class="s3">= (</span>
+    <span class="s2">retail_clean</span><span class="s3">.</span><span class="s2">groupby</span><span class="s3">(</span><span class="s4">&quot;sales_channel&quot;</span><span class="s3">)[</span><span class="s4">&quot;profit&quot;</span><span class="s3">].</span><span class="s2">sum</span><span class="s3">().</span><span class="s2">sort_values</span><span class="s3">(</span><span class="s2">ascending</span><span class="s3">=</span><span class="s1">False</span><span class="s3">)</span>
+<span class="s3">)</span>
+
+<span class="s2">channel_revenue</span>
+<span class="s0">#%% 
+</span><span class="s2">channel_profit</span>
+<span class="s0">#%% 
+</span><span class="s2">channel_margin </span><span class="s3">= (</span><span class="s2">channel_profit </span><span class="s3">/ </span><span class="s2">channel_revenue</span><span class="s3">) * </span><span class="s5">100</span>
+
+<span class="s2">channel_margin</span>
+<span class="s0">#%% 
+</span><span class="s2">pd</span><span class="s3">.</span><span class="s2">DataFrame</span><span class="s3">({</span>
+    <span class="s4">&quot;Revenue&quot;</span><span class="s3">: </span><span class="s2">channel_revenue</span><span class="s3">,</span>
+    <span class="s4">&quot;Profit&quot;</span><span class="s3">: </span><span class="s2">channel_profit</span><span class="s3">,</span>
+    <span class="s4">&quot;Margin (%)&quot;</span><span class="s3">: </span><span class="s2">channel_margin</span>
+<span class="s3">})</span>
+<span class="s0">#%% md 
+</span><span class="s2"># 4. Data Visualisation 
+</span><span class="s0">#%% md 
+</span><span class="s2">## 4.1 Monthly revenue and profit 
+</span><span class="s0">#%% 
+</span><span class="s2">plt</span><span class="s3">.</span><span class="s2">figure</span><span class="s3">(</span><span class="s2">figsize</span><span class="s3">=(</span><span class="s5">12</span><span class="s3">, </span><span class="s5">5</span><span class="s3">))</span>
+
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">plot</span><span class="s3">(</span>
+    <span class="s2">monthly_revenue</span><span class="s3">.</span><span class="s2">index</span><span class="s3">.</span><span class="s2">astype</span><span class="s3">(</span><span class="s2">str</span><span class="s3">), </span><span class="s2">monthly_revenue</span><span class="s3">.</span><span class="s2">values</span><span class="s3">, </span><span class="s2">marker</span><span class="s3">=</span><span class="s4">&quot;o&quot;</span><span class="s3">, </span><span class="s2">label</span><span class="s3">=</span><span class="s4">&quot;Revenue&quot;</span>
+<span class="s3">)</span>
+
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">plot</span><span class="s3">(</span>
+    <span class="s2">monthly_profit</span><span class="s3">.</span><span class="s2">index</span><span class="s3">.</span><span class="s2">astype</span><span class="s3">(</span><span class="s2">str</span><span class="s3">), </span><span class="s2">monthly_profit</span><span class="s3">.</span><span class="s2">values</span><span class="s3">, </span><span class="s2">marker</span><span class="s3">=</span><span class="s4">&quot;o&quot;</span><span class="s3">, </span><span class="s2">label</span><span class="s3">=</span><span class="s4">&quot;Profit&quot;</span>
+<span class="s3">)</span>
+
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">title</span><span class="s3">(</span><span class="s4">&quot;Monthly Revenue vs Profit&quot;</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">xlabel</span><span class="s3">(</span><span class="s4">&quot;Month&quot;</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">ylabel</span><span class="s3">(</span><span class="s4">&quot;Amount&quot;</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">xticks</span><span class="s3">(</span><span class="s2">rotation</span><span class="s3">=</span><span class="s5">45</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">grid</span><span class="s3">(</span><span class="s1">True</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">legend</span><span class="s3">()</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">tight_layout</span><span class="s3">()</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">show</span><span class="s3">()</span>
+<span class="s0">#%% md 
+</span><span class="s2">## 4.2 Product revenue 
+</span><span class="s0">#%% 
+</span><span class="s2">product_revenue</span><span class="s3">.</span><span class="s2">plot</span><span class="s3">(</span>
+    <span class="s2">kind</span><span class="s3">=</span><span class="s4">&quot;bar&quot;</span><span class="s3">,</span>
+    <span class="s2">figsize</span><span class="s3">=(</span><span class="s5">10</span><span class="s3">, </span><span class="s5">5</span><span class="s3">),</span>
+    <span class="s2">title</span><span class="s3">=</span><span class="s4">&quot;Product Revenue&quot;</span>
+<span class="s3">)</span>
+
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">xlabel</span><span class="s3">(</span><span class="s4">&quot;Product&quot;</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">ylabel</span><span class="s3">(</span><span class="s4">&quot;Revenue&quot;</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">xticks</span><span class="s3">(</span><span class="s2">rotation</span><span class="s3">=</span><span class="s5">45</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">tight_layout</span><span class="s3">()</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">show</span><span class="s3">()</span>
+<span class="s0">#%% md 
+</span><span class="s2">## 4.3 Statistical analysis 
+</span><span class="s0">#%% 
+</span><span class="s2">revenue_array </span><span class="s3">= </span><span class="s2">retail_clean</span><span class="s3">[</span><span class="s4">&quot;revenue&quot;</span><span class="s3">].</span><span class="s2">to_numpy</span><span class="s3">()</span>
+<span class="s0">#%% 
+</span><span class="s2">np</span><span class="s3">.</span><span class="s2">mean</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">np</span><span class="s3">.</span><span class="s2">median</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">np</span><span class="s3">.</span><span class="s2">std</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">np</span><span class="s3">.</span><span class="s2">percentile</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">, [</span><span class="s5">25</span><span class="s3">, </span><span class="s5">50</span><span class="s3">, </span><span class="s5">75</span><span class="s3">])</span>
+<span class="s0">#%% 
+</span><span class="s2">np</span><span class="s3">.</span><span class="s2">percentile</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">, </span><span class="s5">90</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">np</span><span class="s3">.</span><span class="s2">percentile</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">, </span><span class="s5">95</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">np</span><span class="s3">.</span><span class="s2">percentile</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">, </span><span class="s5">99</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">above_average </span><span class="s3">= </span><span class="s2">revenue_array</span><span class="s3">[</span><span class="s2">revenue_array </span><span class="s3">&gt; </span><span class="s2">np</span><span class="s3">.</span><span class="s2">mean</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">)]</span>
+
+<span class="s2">len</span><span class="s3">(</span><span class="s2">above_average</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">len</span><span class="s3">(</span><span class="s2">above_average</span><span class="s3">) / </span><span class="s2">len</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">) * </span><span class="s5">100</span>
+<span class="s0">#%% 
+</span><span class="s2">high_value_orders </span><span class="s3">= </span><span class="s2">revenue_array</span><span class="s3">[</span><span class="s2">revenue_array </span><span class="s3">&gt; </span><span class="s2">np</span><span class="s3">.</span><span class="s2">percentile</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">, </span><span class="s5">95</span><span class="s3">)]</span>
+
+<span class="s2">len</span><span class="s3">(</span><span class="s2">high_value_orders</span><span class="s3">)</span>
+<span class="s0">#%% 
+</span><span class="s2">plt</span><span class="s3">.</span><span class="s2">figure</span><span class="s3">(</span><span class="s2">figsize</span><span class="s3">=(</span><span class="s5">10</span><span class="s3">, </span><span class="s5">5</span><span class="s3">))</span>
+
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">hist</span><span class="s3">(</span><span class="s2">revenue_array</span><span class="s3">, </span><span class="s2">bins</span><span class="s3">=</span><span class="s5">30</span><span class="s3">, </span><span class="s2">edgecolor</span><span class="s3">=</span><span class="s4">&quot;black&quot;</span><span class="s3">)</span>
+
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">title</span><span class="s3">(</span><span class="s4">&quot;Distribution of order revenue&quot;</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">xlabel</span><span class="s3">(</span><span class="s4">&quot;Revenue&quot;</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">ylabel</span><span class="s3">(</span><span class="s4">&quot;Number of orders&quot;</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">grid</span><span class="s3">(</span><span class="s2">axis</span><span class="s3">=</span><span class="s4">&quot;y&quot;</span><span class="s3">, </span><span class="s2">alpha</span><span class="s3">=</span><span class="s5">0.4</span><span class="s3">)</span>
+<span class="s2">plt</span><span class="s3">.</span><span class="s2">show</span><span class="s3">()</span>
+<span class="s0">#%% md 
+</span><span class="s2"># 5. Overall business performance and insights 
+</span><span class="s0">#%% 
+# Total Revenue: 874,931.06</span>
+<span class="s0"># Total Profit: 258,580.34</span>
+<span class="s0"># Profit Margin: 29.55%</span>
+<span class="s0"># Average order value: 730.94</span>
+<span class="s0"># Units sold: 5,375</span>
+
+<span class="s0"># For every 100 in revenue this business keeps 29.55% as profit.</span>
+
+<span class="s0"># The average order brings in 730.94 in revenue but the Median is only 235.25 ---&gt; some large orders are pulling the average upwards.</span>
+
+<span class="s0"># Standard deviation is 1,316.6 a lot higher than the Mean ---&gt; not all orders contribute equally to revenue.</span>
+
+<span class="s0"># Uneven distribution of order values.</span>
+<span class="s0">#%% md 
+</span><span class="s2">## 5.1 Monthly performance 
+</span><span class="s0">#%% 
+# Revenue and profit fluctuate across months.</span>
+<span class="s0"># July 2024 was ranked the strongest months for revenue, profit and profit margin.</span>
+<span class="s0"># Revenue and profit fluctuate throughout the 24-month period.</span>
+<span class="s0"># Some months generate relatively high revenue but do not necessarily achieve the highest profit margins.</span>
+<span class="s0">#%% md 
+</span><span class="s2">## 5.2 Product performance 
+</span><span class="s0">#%% 
+# Laptops, monitors and desks are the strongest products in terms of both revenue and profit.</span>
+<span class="s0"># Jeans, keyboards and sneakers are the weakest performers in both categories.</span>
+<span class="s0">#%% md 
+</span><span class="s2">## 5.3 Regional perfomrance 
+</span><span class="s0">#%% 
+# The South region generates the highest revenue and profit.</span>
+<span class="s0"># The West region ranks second in both metrics.</span>
+<span class="s0"># The North generates more revenue than the East, but the East generates more profit, suggesting a difference in profitability.</span>
+<span class="s0">#%% md 
+</span><span class="s2">## 5.4 Customer and sales channel performance 
+</span><span class="s0">#%% 
+# A small group of customers consistently ranks highly in both revenue and profit.</span>
+<span class="s0"># Online sales generate the highest total revenue and profit.</span>
+<span class="s0"># Wholesale sales have the highest profit margin despite generating the lowest total revenue and profit.</span>
+<span class="s0">#%% md 
+</span><span class="s2"># 6. Conclusion 
+</span><span class="s0">#%% 
+# This project analysed retail sales data from 2024 to 2025.</span>
+<span class="s0"># Pandas was used for data cleaning, aggregation and exploratory analysis.</span>
+<span class="s0"># NumPy was used for statistical calculations and conditional filtering.</span>
+<span class="s0"># Matplotlib was used to visualise monthly and product performance.</span>
+
+<span class="s0"># The analysis identified differences in product performance, regional profitability, customer contributions and sales channels.</span>
+
+<span class="s0"># Overall, the project demonstrates a complete data analysis workflow, from raw data inspection to business insights.</span></pre>
+</body>
+</html>
